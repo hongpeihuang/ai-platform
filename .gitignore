@@ -1,0 +1,27 @@
+# ---- 本地运行数据（含 SQLite 数据库、上传文件、生成产物）----
+/data/
+/.env
+/migration/
+/.tmp/
+/frontend/node_modules/
+/.venv/
+/.venv*/
+# 说明：frontend/dist 为预构建前端产物，随项目保留，便于目标服务器无 Node 环境时一键部署。
+# 修改前端源码后请重新 npm run build，再提交/导出迁移包。
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+# 日志与临时文件
+*.log
+pip-unpack-*/
+pip-download-*/
+pip-req-tracker-*/
+# pytest 临时目录（示例插件测试或异常中断时可能在根目录/后端目录生成）
+/pytest-of-*/
+/backend/pytest-of-*/
+/ai-platform-test-*/
+/backend/ai-platform-test-*/
+.DS_Store
+Thumbs.db

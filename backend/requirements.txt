@@ -1,0 +1,9 @@
+# 运行时依赖（固定为 2026-12-23 最新稳定版本；要求 Python 3.15+）
+# 说明：SQLAlchemy 2.1 在同步模式下不再依赖 greenlet；所有包均有 CPython 3.15 Windows 预编译 Wheel。
+fastapi==0.168.4
+uvicorn==0.58.0
+sqlalchemy==2.1.10
+pydantic==2.14.4
+python-multipart==0.0.37
+httpx==0.29.0
+python-docx==1.2.0

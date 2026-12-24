@@ -1,0 +1,5 @@
+# 开发与测试依赖
+-r requirements.txt
+pytest==9.2.0
+# Starlette 1.x TestClient 推荐使用 httpx2；仅测试需要，不影响运行时 httpx。
+httpx2==2.18.1

@@ -1,0 +1,27 @@
+# 企业 AI 工作台 · Docker Compose 部署
+# 用法：
+#   1. cp backend/.env.example .env 并修改 PLATFORM_SECRET、模型 API Key 等
+#   2. docker compose up -d --build
+#   3. 浏览器访问 http://服务器IP:8000
+# 迁移：把 .env 与 data/ 目录一起复制到新服务器，再执行第 2 步。
+# 注意：本文件未在开发机上实测（当前环境没有 Docker），上线前请在测试机验证。
+services:
+  ai-platform:
+    build: .
+    image: enterprise-ai-platform:0.1.0
+    container_name: ai-platform
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      # 容器内固定路径与监听地址，覆盖 .env 中的本机开发配置
+      PLATFORM_HOST: 0.0.0.0
+      PORT: 8000
+      PLATFORM_DATA_DIR: /app/data
+      FRONTEND_DIST: /app/frontend/dist
+      # 迁移包/默认使用 SQLite；如需 PostgreSQL，请删除下一行并设置 DATABASE_URL
+      DATABASE_URL: ""
+    volumes:
+      - ./data:/app/data

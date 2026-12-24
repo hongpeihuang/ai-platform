@@ -1,0 +1,16 @@
+{
+  "name": "report_summary",
+  "version": "1.0.0",
+  "description": "计算指标合计（组件开发示例，当前版本仅导入为文本技能说明）",
+  "entry": "handler:run",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "values": {
+        "type": "array",
+        "items": {"type": "number"}
+      }
+    },
+    "required": ["values"]
+  }
+}

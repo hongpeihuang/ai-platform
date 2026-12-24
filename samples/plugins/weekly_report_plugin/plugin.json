@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "weekly_report_plugin",
+  "name": "周报生成器",
+  "version": "1.0.0",
+  "description": "根据本周亮点与下周待办生成一份 Markdown 周报文件（技能插件开发示例）",
+  "author": "AI 工作台官方示例",
+  "homepage": "https://example.local/ai-platform/plugins/weekly_report_plugin",
+  "entry": "handler.py:run",
+  "timeout_seconds": 30,
+  "env": [],
+  "input_schema": {
+    "type": "object",
+    "title": "生成周报",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "周报标题",
+        "description": "例如：第 52 周工作周报",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "period": {
+        "type": "string",
+        "title": "时间范围",
+        "description": "可选，例如：2026-12-15 ~ 2026-12-21",
+        "maxLength": 60
+      },
+      "highlights": {
+        "type": "array",
+        "title": "本周亮点",
+        "description": "每条一个亮点，按顺序写入周报",
+        "items": {"type": "string"},
+        "minItems": 1,
+        "maxItems": 12
+      },
+      "todos": {
+        "type": "array",
+        "title": "下周待办",
+        "description": "可选，每条一个待办事项",
+        "items": {"type": "string"},
+        "maxItems": 12
+      }
+    },
+    "required": ["title", "highlights"],
+    "x-example": {
+      "title": "第 52 周工作周报",
+      "period": "2026-12-15 ~ 2026-12-21",
+      "highlights": [
+        "完成多模态图片输入与模型能力标记",
+        "上线技能插件一键安装与调用闭环"
+      ],
+      "todos": [
+        "补充真实模型验收记录",
+        "整理下阶段迭代计划"
+      ]
+    }
+  }
+}
