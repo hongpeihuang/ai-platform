@@ -256,22 +256,40 @@ fatal: unable to access 'https://github.com/...': Empty reply from server
 
 处理方法（按顺序试）：
 
-1. `curl.exe -4 -sS -I --max-time 20 https://github.com` 看是否网络可达；若 curl 正常而 Git 失败，重试（本次就是间歇性网络波动，稍后重试成功）；
-2. 强制 HTTP/1.1：
+0. **优先检查系统代理（本次成功的关键）**：Windows 的“Internet 选项”里已启用代理 `http://127.0.0.1:12450`（系统级代理），浏览器/部分工具会走它，但 Git 的 libcurl 未必自动读取。可直接验证并让 Git 走代理：
+
+   ```powershell
+   # 看系统代理（是否 ProxyEnable=1 及 ProxyServer 地址）
+   Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable,ProxyServer
+
+   # 让 git 走该代理（把端口换成你本机的；本次实际为 12450）
+   git -c http.proxy=http://127.0.0.1:12450 ls-remote https://github.com/hongpeihuang/ai-platform.git
+   git -c http.proxy=http://127.0.0.1:12450 push -u origin main
+
+   # 只给当前仓库长期保存（本次已在本地源目录的 .git/config 设置）
+   git config http.proxy http://127.0.0.1:12450
+   # 以后代理不开/端口变了：git config --unset http.proxy
+   ```
+
+   注意：HTTP 代理只应指向你信任的本机客户端/公司代理；不要把代理地址分享给不需要的人。
+
+1. `curl.exe -4 -sS -I --max-time 20 https://github.com` 看是否网络可达；若 curl 正常而 Git 失败，重试（本次直连时好时坏，走系统代理后成功）；
+2. 如果 Git 已配置了 http.proxy 但不通，先取消：`git config --unset http.proxy`，再尝试直连或换代理端口；
+3. 强制 HTTP/1.1：
 
    ```powershell
    git -c http.version=HTTP/1.1 push -u origin main
    ```
 
-3. 换网络/关闭会干扰 443 的代理；如使用代理，按需设置：
+4. 换网络/关闭会干扰 443 的代理；如使用代理，按需设置：
 
    ```powershell
    git config --global http.proxy http://127.0.0.1:7890   # 换成你的代理端口
    # 不需要时取消：git config --global --unset http.proxy
    ```
 
-4. 不要用 `GIT_SSL_NO_VERIFY=true` 绕过证书校验（会降低安全性）；不要反复 `--force`。
-5. 仓库内容较大（约 17MB，含 21 个离线轮子、预构建前端与截图）：网络慢时耐心等待；如果大包推送持续失败，可按目录拆成多个提交分批推送（先源码/文档，再 `vendor/wheels`、`frontend/dist`、`docs/screenshots`），每次小包更容易成功：
+5. 不要用 `GIT_SSL_NO_VERIFY=true` 绕过证书校验（会降低安全性）；不要反复 `--force`。
+6. 仓库内容较大（约 17MB，含 21 个离线轮子、预构建前端与截图）：网络慢时耐心等待；如果大包推送持续失败，可按目录拆成多个提交分批推送（先源码/文档，再 `vendor/wheels`、`frontend/dist`、`docs/screenshots`），每次小包更容易成功：
    ```powershell
    git add backend frontend/src docs/*.md ...; git commit -m "chunk 1"; git push origin main
    # 后续再 add 剩余目录并提交推送
@@ -327,14 +345,15 @@ git push origin main
 - [ ] 在另一台机器 `git clone` 后能 `start.cmd` / `bash start.sh` 启动并访问 `http://127.0.0.1:8000`；
 - [ ] 首次启动后自动有演示账号/模型/内置技能；真实模型需自行填 `.env`；
 - [ ] `git ls-remote origin main` 返回最新提交 SHA；`git log -1` 与 GitHub 网页一致。
+- [ ] 若本机需要代理，确认已在仓库本地配置 `http.proxy`（或临时 `-c http.proxy=...`）；换网络后按 5.1 更新/取消。
 
 ---
 
 ## 7. 本次发布记录（2026-12-24）
 
 - 目标仓库：`hongpeihuang/ai-platform`（Public，默认分支 `main`，初始为空仓库）；
-- 发布内容：`ai-platform` 未被 `.gitignore` 排除的完整源码、预构建前端、离线轮子、文档、示例与截图（不含 `.env`、`data/`、`migration/`、`.venv/`、`.tmp/`、`frontend/node_modules/`、缓存）；
+- 发布内容：`ai-platform` 未被 `.gitignore` 排除的完整源码、预构建前端、离线轮子、文档、示例与截图，共 **195 个跟踪文件**（不含 `.env`、`data/`、`migration/`、`.venv/`、`.tmp/`、`frontend/node_modules/`、缓存）；
 - 新增/补充：`.gitattributes`（跨平台换行）、本教程；本仓库根 `README.md` 即 ai-platform 的项目 README；`.gitignore` 增加 pytest 临时目录规则；
-- 发布后：源目录 `ai-platform/` 的 `origin` 指向 `https://github.com/hongpeihuang/ai-platform.git`，后续可直接 `git pull --rebase` / `git push origin main`。
+- 发布后：源目录 `ai-platform/` 已初始化 Git 并绑定 `origin` → `https://github.com/hongpeihuang/ai-platform.git`（`main` 跟踪 `origin/main`），后续可直接 `git pull --rebase` / `git push origin main`；该目录本地 `.git/config` 保存了本机可用的 `http.proxy=http://127.0.0.1:12450`（Git 直连 GitHub 在本机不稳定时经系统代理推送成功；换网络/端口后按 5.1 修改或取消）。
 
 > 如后续修改了 `docs/`、`.gitignore`、依赖轮子或前端构建，请按 [README 文档索引](../README.md) 与第 3.2 节流程同步更新；涉及密钥/数据的内容永远不进 Git。
